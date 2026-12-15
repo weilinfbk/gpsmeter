@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Cyber GPS Speedometer - HUD镜面反射版</title>
+  <title>GPS Speedometer</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
   <style>
     :root {
@@ -598,7 +598,7 @@
         <div class="resize-handle"></div>
       </div>
 
-      <!-- 拓海满水杯 -->
+      <!-- 水杯 -->
       <div id="cup-box" class="editable" data-id="cup">
         <canvas id="water-canvas"></canvas>
         <div class="resize-handle"></div>
@@ -675,14 +675,12 @@
       <div class="btn-row">
         <button class="cyber-btn" id="btn-fetch-temp">📍 刷新地区温度</button>
       </div>
-      <label class="field-label">手动设定气温 (<span id="temp-val-label">24°C</span>)</label>
-      <input type="range" id="temp-manual-range" min="-10" max="45" value="24">
       <div class="gps-status" id="temp-status">等待获取地区温度...</div>
     </div>
 
-    <!-- 6. 拓海水杯 -->
+    <!-- 6. 水杯 -->
     <div class="setting-card">
-      <div class="card-title">🥛 拓海满水杯</div>
+      <div class="card-title">🥛 水杯</div>
       <div class="btn-row">
         <button class="cyber-btn" id="btn-test-shake">💥 模拟急刹/过弯</button>
         <button class="cyber-btn" id="btn-refill-cup">💧 加满水</button>
@@ -700,7 +698,7 @@
       <label class="field-label">背景底色</label>
       <input type="color" id="bg-color-picker" value="#000508">
       <label class="field-label">背景暗化 (<span id="dim-val">40%</span>)</label>
-      <input type="range" id="bg-dim-range" min="0" max="90" value="40">
+      <input type="range" id="bg-dim-range" min="0" max="100" value="40">
       <div class="btn-row" style="margin-top:6px;">
         <button class="cyber-btn" id="btn-clear-bg">恢复默认背景</button>
       </div>
@@ -962,9 +960,6 @@
       document.getElementById('bg-dim-range').value = state.bgDim;
       document.getElementById('dim-val').textContent = `${state.bgDim}%`;
 
-      document.getElementById('temp-manual-range').value = state.manualTemp;
-      document.getElementById('temp-val-label').textContent = `${state.manualTemp}°C`;
-
       document.querySelectorAll('#stage > .editable').forEach(el => {
         const id = el.dataset.id;
         const cfg = state.elements[id];
@@ -1113,14 +1108,12 @@
             currentTempC = data.current.temperature_2m;
             state.manualTemp = Math.round(currentTempC);
             saveState();
-            document.getElementById('temp-manual-range').value = state.manualTemp;
-            document.getElementById('temp-val-label').textContent = `${state.manualTemp}°C`;
             tempStatusEl.textContent = `已获取地区气温 ${currentTempC.toFixed(1)}°C`;
             updateTempDisplay();
           }
         })
         .catch(() => {
-          tempStatusEl.textContent = `网络不可用，使用手动设定 ${state.manualTemp}°C`;
+          tempStatusEl.textContent = `网络不可用，使用默认温度 ${state.manualTemp}°C`;
           currentTempC = state.manualTemp;
           updateTempDisplay();
         });
@@ -1133,7 +1126,7 @@
         navigator.geolocation.getCurrentPosition(
           (pos) => fetchLocalTemperature(pos.coords.latitude, pos.coords.longitude),
           () => {
-            document.getElementById('temp-status').textContent = `未授权定位，使用手动设定 ${state.manualTemp}°C`;
+            document.getElementById('temp-status').textContent = `未授权定位，使用默认温度 ${state.manualTemp}°C`;
           },
           { timeout: 8000 }
         );
@@ -1147,19 +1140,11 @@
         navigator.geolocation.getCurrentPosition(
           (pos) => fetchLocalTemperature(pos.coords.latitude, pos.coords.longitude),
           () => {
-            document.getElementById('temp-status').textContent = '定位失败，可拖动滑块手动设置';
+            document.getElementById('temp-status').textContent = '定位失败，使用默认温度';
           },
           { timeout: 8000 }
         );
       }
-    });
-
-    document.getElementById('temp-manual-range').addEventListener('input', (e) => {
-      state.manualTemp = parseInt(e.target.value, 10);
-      currentTempC = state.manualTemp;
-      document.getElementById('temp-val-label').textContent = `${state.manualTemp}°C`;
-      saveState();
-      updateTempDisplay();
     });
 
     /*************************************************************
